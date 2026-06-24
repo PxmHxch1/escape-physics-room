@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมถอดรหัสตัวเลข 4 หลัก</title>
+    <style>
+        /* โทนสีสบายตา: เขียวพาสเทล ครีม และเทาอ่อน */
+        :root {
+            --bg-color: #f4f7f5;
+            --card-bg: #ffffff;
+            --primary-color: #6b8e23; 
+            --primary-hover: #55721a;
+            --text-color: #333333;
+            --success-color: #2e7d32;
+            --error-color: #c62828;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        /* Progress Bar ส่วนแสดงความคืบหน้า */
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0 30px 0;
+            position: relative;
+        }
+
+        .progress-container::before {
+            content: '';
+            background-color: var(--border-color);
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            height: 4px;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .step {
+            width: 35px;
+            height: 35px;
+            background-color: var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #777;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background-color: var(--primary-color);
+            color: white;
+            border: 3px solid #fff;
+            box-shadow: 0 0 10px rgba(107, 142, 35, 0.4);
+        }
+
+        .step.completed {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        /* ส่วนเนื้อหาคำถาม */
+        .question-box {
+            background-color: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .hint {
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* ส่วนกรอกคำตอบ (ปรับให้เหมาะกับการกรอกเลขรหัส) */
+        input[type="text"] {
+            width: 60%;
+            padding: 12px 20px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 24px; /* ขยายตัวอักษรให้เห็นชัดๆ แบบรหัสผ่าน */
+            letter-spacing: 8px; /* เว้นระยะห่างตัวเลขให้สวยงาม */
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 28px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 60%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .message.success { color: var(--success-color); }
+        .message.error { color: var(--error-color); }
+
+        .victory-screen {
+            display: none;
+        }
+        
+        .victory-screen h2 {
+            color: var(--success-color);
+        }
+
+        .confetti {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="game-stage">
+            <h1>🔓 เกมถอดรหัสตัวเลข 4 หลัก</h1>
+            
+            <div class="progress-container">
+                <div class="step active" id="step-1">1</div>
+                <div class="step" id="step-2">2</div>
+                <div class="step" id="step-3">3</div>
+                <div class="step" id="step-4">4</div>
+                <div class="step" id="step-5">5</div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="question-text">กำลังโหลดคำถาม...</div>
+                <div class="hint" id="hint-text"></div>
+            </div>
+
+            <input type="text" id="answer-input" placeholder="0000" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '');" autocomplete="off">
+            <br>
+            <button onclick="checkAnswer()">ปลดล็อกด่าน 🔑</button>
+            
+            <div class="message" id="message-text"></div>
+        </div>
+
+        <div id="victory-stage" class="victory-screen">
+            <div class="confetti">🎉 🏆 🎉</div>
+            <h2>ยินดีด้วย! คุณถอดรหัสครบทุกด่านแล้ว</h2>
+            <p style="font-size: 16px; color: #555;">เก่งมากครับ! คุณสามารถไขรหัสลับทั้ง 5 ชุดได้สำเร็จ</p>
+            <button onclick="resetGame()" style="background-color: #555; width: auto;">เล่นใหม่อีกครั้ง</button>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลโจทย์ตัวอย่าง (รหัสผ่าน 4 หลักทั้งหมด)คุณสามารถเปลี่ยนคำถามและรหัสผ่านตรงนี้ได้เลยครับ
+        const quizData = [
+            {
+                question: "ด่านที่ 1 ",
+                hint: "",
+                answer: "3431"
+            },
+            {
+                question: "ด่านที่ 2 ",
+                hint: "",
+                answer: "2342"
+            },
+            {
+                question: "ด่านที่ 3",
+                hint: "",
+                answer: "4513"
+            },
+            {
+                question: "ด่านที่ 4",
+                hint: "",
+                answer: "3254"
+            },
+            {
+                question: "ด่านที่ 5",
+                hint: "",
+                answer: "5326"
+            }
+        ];
+
+        let currentStage = 0;
+
+        function loadStage() {
+            if (currentStage < quizData.length) {
+                document.getElementById('question-text').innerHTML = quizData[currentStage].question;
+                document.getElementById('hint-text').innerText = quizData[currentStage].hint;
+                document.getElementById('answer-input').value = '';
+                document.getElementById('message-text').innerText = '';
+                
+                for (let i = 1; i <= 5; i++) {
+                    const stepElement = document.getElementById(`step-${i}`);
+                    if (i < currentStage + 1) {
+                        stepElement.className = "step completed";
+                        stepElement.innerText = "✓";
+                    } else if (i === currentStage + 1) {
+                        stepElement.className = "step active";
+                        stepElement.innerText = i;
+                    } else {
+                        stepElement.className = "step";
+                        stepElement.innerText = i;
+                    }
+                }
+            } else {
+                document.getElementById('game-stage').style.display = 'none';
+                document.getElementById('victory-stage').style.display = 'block';
+            }
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answer-input').value.trim();
+            const correctAnswer = quizData[currentStage].answer;
+            const messageElement = document.getElementById('message-text');
+
+            if (userAnswer.length < 4) {
+                messageElement.className = "message error";
+                messageElement.innerText = "⚠️ กรุณากรอกตัวเลขให้ครบ 4 หลักครับ!";
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                messageElement.className = "message success";
+                messageElement.innerText = "🎉 รหัสถูกต้อง! กำลังเปิดประตูสู่ด่านถัดไป...";
+                
+                setTimeout(() => {
+                    currentStage++;
+                    loadStage();
+                }, 1500);
+            } else {
+                messageElement.className = "message error";
+                messageElement.innerText = "❌ รหัสไม่ถูกต้อง! ลองคำนวณใหม่อีกครั้งนะ";
+            }
+        }
+
+        document.getElementById('answer-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        function resetGame() {
+            currentStage = 0;
+            document.getElementById('game-stage').style.display = 'block';
+            document.getElementById('victory-stage').style.display = 'none';
+            loadStage();
+        }
+
+        loadStage();
+    </script>
+</body>
+</html>
